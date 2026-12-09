@@ -1,0 +1,4 @@
+interface:
+  display_name: "短剧锻造厂（Short-Drama Forge）"
+  short_description: "独立自包含的 18 阶段双模（全自动 + 导演精修）短剧制作流水线，集成 H3/多路文本/高精度生图/音画同步与 Blender 白模预演"
+  default_prompt: "用 short-drama-forge 流水线把给定小说按 18 阶段制作成可交付短剧成片（支持 --auto 全自动或 --review-gates 导演精修模式）。"

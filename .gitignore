@@ -1,0 +1,26 @@
+# Local configuration with credentials / machine-specific paths
+config.local.jsonc
+config.local.*.jsonc
+*.local.jsonc
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Generated production artifacts
+projects/
+output/
+outputs/
+logs/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

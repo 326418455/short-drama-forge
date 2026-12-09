@@ -1,0 +1,342 @@
+// 配置示例：复制为 config.local.jsonc 后填写凭据与本机工具路径。
+{
+  // 文本生成按数组顺序回退；每个服务的密钥只填写在本文件。
+  "text_providers": [
+    {
+      "name": "opencode",
+      "base_url": "https://opencode.ai/zen/go",
+      // 该文本服务的 API 密钥；环境变量 STORY2DRAMA_<服务名>_API_KEY 可覆盖。
+      "api_key": "",
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash",
+          "reasoning_effort": "max"
+        }
+      ]
+    },
+    {
+      "name": "aili",
+      "base_url": "https://ws-your-workspace-id.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+      // 该文本服务的 API 密钥；环境变量 STORY2DRAMA_<服务名>_API_KEY 可覆盖。
+      "api_key": "",
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1017",
+          "reasoning_effort": "max"
+        }
+      ]
+    },
+    {
+      "name": "chatgpt",
+      "base_url": "https://ai.fukoai.xyz/v1",
+      // 该文本服务的 API 密钥；环境变量 STORY2DRAMA_<服务名>_API_KEY 可覆盖。
+      "api_key": "",
+      "models": [
+        {
+          "id": "gpt-6.2-astra",
+          "reasoning_effort": "max"
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "reasoning_effort": "max"
+        }
+      ]
+    }
+  ],
+  // 图片生成服务、模型优先级与凭据。
+  "image_primary": {
+    "generation_url": "https://ai.fukoai.xyz/v1/images/generations",
+    // 图片服务密钥；不要写入项目、日志或交付清单。
+    "api_key": "",
+    "models": [
+      {
+        "id": "gpt-image-2.6-sunburst",
+        "quality": "max"
+      },
+      {
+        "id": "gpt-image-2.6-flare",
+        "quality": "max"
+      }
+    ]
+  },
+  // 兼容 API 网关；若服务不需要某项认证，该项保留空字符串。
+  "api": {
+    "docs_url": "http://192.0.2.10:3000/docs",
+    "base_url": "http://192.0.2.10:3000/v1",
+    // Authorization: Bearer 使用的凭据。
+    "authorization_bearer": "",
+    // api-key / X-API-Key 使用的凭据。
+    "api_key": ""
+  },
+  // 远程 GPU 主机连接设置；不会在读取配置时自动连接，所有连接凭据集中在本节维护。
+  "ssh_233": {
+    // 远程主机地址；环境变量 STORY2DRAMA_REMOTE_HOST 优先。
+    "host": "",
+    // 远程 SSH 用户名；环境变量 STORY2DRAMA_REMOTE_USER 优先。
+    "username": "",
+    // 远程账户密码；环境变量 STORY2DRAMA_REMOTE_PASSWORD 优先（显式设置时不再尝试备选密码）。
+    "password": "",
+    // 远程 SSH 端口；环境变量 STORY2DRAMA_REMOTE_PORT 优先。
+    "port": 22,
+    // 备选密码列表（可选，兼容历史字段 alternate_passwords_from_111_txt）；留空即可。
+    "alternate_passwords": []
+  },
+  // 远程主机上的最后回退文本模型（仅全部云端文本服务失败时通过 SSH 调用）。
+  "remote_text": {
+    "model": "qwen3:32b",
+    "ollama_url": "http://127.0.0.1:11434/api/chat"
+  },
+  // 音频管线配置：角色音色库、逐句配音、情绪参考库、拟音与配乐。
+  "voice_audio": {
+    // 角色音色库（只用于建角色基准干声，不直接配台词）。
+    "voice_design": {
+      "primary": "VoxCPM2",
+      "fallback": "Qwen3-TTS VoiceDesign",
+      "manifest": "production/voices/manifest.json",
+      "command_env": "STORY2DRAMA_VOICE_COMMAND",
+      "target_count": "10-20"
+    },
+    // 逐句对白配音：常规台词走 IndexTTS-2.5，含 [laugh]/[whisper]/[sigh] 句内爆发走 FishAudio S2-Pro。
+    "dialogue": {
+      "primary": "IndexTTS-2.5",
+      "expressive": "FishAudio S2-Pro",
+      "indextts_command_env": "STORY2DRAMA_INDEXTTS_COMMAND",
+      "fish_command_env": "STORY2DRAMA_FISH_COMMAND",
+      "legacy_command_env": "STORY2DRAMA_TTS_COMMAND",
+      // Fish 配音服务接口地址；环境变量 STORY2DRAMA_FISH_API_BASE 可覆盖。
+      "fish_api_base": "",
+      // Fish 配音服务密钥；环境变量 STORY2DRAMA_FISH_API_KEY 可覆盖，仅通过子进程环境变量传入，不写入项目产物。
+      "fish_api_key": "",
+      "allowed_tags": [
+        "[laugh]",
+        "[whisper]",
+        "[sigh]"
+      ]
+    },
+    // 通用演技情绪参考库（只影响表演，不替换角色音色）。
+    "emotion_library": {
+      "manifest": "production/emotion-refs/manifest.json",
+      "target_count": "10"
+    },
+    // 拟音与环境声（按分集 timeline_scope=episode 混音，48 kHz，单条≤30 秒）。
+    "foley": {
+      "primary": "MOSS-SoundEffect v2.0",
+      "fallback": [
+        "MMAudio",
+        "HunyuanVideo-Foley"
+      ],
+      "sample_rate": 48000,
+      "max_seconds": 30,
+      "command_env": "STORY2DRAMA_SFX_COMMAND",
+      "plan": "production/sfx/plan.json",
+      "manifest": "production/sfx/manifest.json"
+    },
+    // 整集配乐路由。
+    "music": {
+      "primary": "ACE-Step 1.5",
+      "command_env": "STORY2DRAMA_MUSIC_COMMAND"
+    }
+  },
+  // 路由策略说明（仅供阅读，凭据永不复制到项目目录）。
+  "usage": {
+    "text": "按 text_providers 顺序调用：OpenCode 的 deepseek-v4.1-flash 全部失败后调用 aili 的 deepseek-v4.1-flash-1017，再失败才调用 ChatGPT 两个模型",
+    "image": "按 image_primary.models 顺序使用 gpt-image-2.6-sunburst、gpt-image-2.6-flare（quality=max），再回退到 api 对应的 gpt-image-2.6，最后进入 233 队列",
+    "image_fallback": [
+      "Qwen-Image 2.1",
+      "Z-Image Turbo",
+      "FLUX.1-dev"
+    ],
+    "audio": "VoxCPM2/Qwen3-TTS VoiceDesign 只建角色音色库；IndexTTS-2.5 配日常/字幕计时/情绪参考台词；FishAudio S2-Pro 只配含 [laugh]/[whisper]/[sigh] 的句内爆发；MOSS-SoundEffect v2.0 出 48 kHz、单条≤30 秒拟音/环境声；命令通过各 command_env 注入，凭据不写进项目产物",
+    "do_not_copy_to_project": true
+  },
+  // 外部工具路径；空值使用 PATH 或保持未配置，相对路径相对于本配置文件。
+  "tool_paths": {
+    "FFMPEG_BIN": "",
+    "FFPROBE_BIN": "",
+    "WHISPER_BIN": "",
+    "H3LITE_ROOT": "",
+    "H3_OUTPUT_DIR": "",
+    "BLENDER_BIN": ""
+  },
+  // 可选模型适配命令；支持 {python}/{skill_root} 可移植占位符。对应 STORY2DRAMA_*_COMMAND 环境变量优先，显式空值可禁用。
+  "commands": {
+    // 示例："\"{python}\" \"{skill_root}/scripts/remote_media.py\" voice-design --engine \"{engine}\" --description \"{description}\" --text \"{text}\" --out \"{out}\""
+    "voice_design": "",
+    // 示例："\"{python}\" \"{skill_root}/scripts/remote_media.py\" indextts --text \"{text}\" --ref \"{ref}\" --emotion \"{emotion}\" --out \"{out}\""
+    "indextts": "",
+    // 示例："\"{python}\" \"{skill_root}/scripts/remote_media.py\" fish --text \"{text}\" --ref \"{ref}\" --out \"{out}\""
+    "fish": "",
+    "tts": "",
+    // 示例："\"{python}\" \"{skill_root}/scripts/remote_media.py\" sfx --prompt \"{prompt}\" --duration \"{duration}\" --out \"{out}\""
+    "sfx": "",
+    "music": "",
+    // 示例："\"{python}\" \"{skill_root}/scripts/remote_media.py\" asr --video \"{video}\" --output \"{output}\""
+    "asr": "",
+    // 占位符 {video}/{output}/{shot}；输出单脸、嘴部可见度、身份及可选逐帧 mouth_boxes。
+    // 示例："\"{python}\" \"{skill_root}/scripts/remote_media.py\" face-review --video \"{video}\" --output \"{output}\""
+    "face_review": "",
+    // 占位符 {face}/{audio}/{out}/{shot}/{episode}/{key}/{fps}；audio 已按同一时间轴补前导静音，必须保持原画幅与帧率。
+    "wav2lip": "",
+    // 可选高清口型（LatentSync 1.6，512×512）；留空时继续用 wav2lip，两者可做同镜头 A/B。
+    // 示例："\"{python}\" \"{skill_root}/scripts/remote_media.py\" latentsync --face \"{face}\" --audio \"{audio}\" --out \"{out}\""
+    "latentsync": "",
+    // 可选 SeedVR2 视频超分（ComfyUI 队列，SeedVR2 7B/3B int8）；阶段16未自动插入，按需单独调用。
+    // 示例："\"{python}\" \"{skill_root}/scripts/remote_media.py\" upscale --video \"{video}\" --out \"{out}\""
+    "upscale": "",
+    // 占位符 {video}/{out}/{shot}；保留字段，当前脸部恢复由 remote_media.restoration_checkpoint 在口型管线内执行。
+    "face_restore": "",
+    // 可选 233 远程生图队列处理命令（支持 STORY2DRAMA_REMOTE_IMAGE_COMMAND 覆盖）。
+    "remote_image": ""
+  },
+  // 233 统一模型仓库布局（所有模型实体集中存于 /home/models，原位置保留软链兼容 ComfyUI/Ollama/音频脚本）。
+  "remote_models": {
+    "root": "/home/models",
+    "layout": {
+      "comfyui": "comfyui",
+      "voice": "voice",
+      "cosyvoice": "cosyvoice",
+      "llm": "llm",
+      "ollama": "ollama",
+      "whisper": "whisper",
+      "lipsync": "lipsync",
+      "wav2lip": "lipsync/wav2lip",
+      "latentsync": "lipsync/latentsync",
+      "musetalk": "lipsync/musetalk",
+      "face": "face",
+      "upscale": "upscale",
+      "caches": "caches"
+    },
+    "symlink_legacy_paths": true
+  },
+  // 已有 GPU 主机上的模型与隔离工作目录；此节不含凭据，连接只读 ssh_233。
+  // face_landmarker 用于逐帧定位；ASR 服务仅监听主机回环地址并在空闲后自动释放显存；model_revision 改变会重算口型。
+  "remote_media": {
+    "models_root": "/home/models",
+    "work_root": "/root/shortdrama-postprocess",
+    "conda_sh": "/home/shortdrama_studio/miniforge3/etc/profile.d/conda.sh",
+    "conda_env": "comfyui",
+    "wav2lip_root": "/home/shortdrama_studio/lipsync/Wav2Lip",
+    "wav2lip_checkpoint": "/home/models/lipsync/wav2lip/wav2lip_gan.pth",
+    // LatentSync 1.6 独立环境与 512 权重；仅在 commands.latentsync 启用时使用。
+    "latentsync_root": "/home/shortdrama_studio/lipsync/LatentSync",
+    "latentsync_python": "/home/ai_studio/envs/latentsync/bin/python",
+    "latentsync_checkpoint": "/home/models/lipsync/latentsync/latentsync_unet.pt",
+    "hf_endpoint": "https://hf-mirror.com",
+    "hf_home": "/home/models/caches/huggingface",
+    "face_landmarker": "/home/models/face/face_landmarker.task",
+    "restoration_dependencies": "/root/shortdrama-postprocess/pydeps",
+    "restoration_checkpoint": "/home/models/face/GFPGANv1.4.pth",
+    "asr_model": "large-v3",
+    "asr_model_root": "/home/models/whisper",
+    "asr_port": 18883,
+    // 常驻 Whisper ASR 服务空闲超时（秒），超时自动退出释放 GPU 显存；0 表示不自动退出。
+    "asr_idle_timeout_seconds": 300,
+    // 233 语音与音效独立运行环境（权重位于 /home/models/voice）。
+    "voice_models_root": "/home/models/voice",
+    "voice_repo_root": "/home/ai_studio/voice/repo",
+    "voxcpm_python": "/home/shortdrama_studio/miniforge3/envs/voxcpm/bin/python",
+    "qwen3tts_python": "/home/shortdrama_studio/miniforge3/envs/qwen3tts/bin/python",
+    "indextts_python": "/home/ai_studio/voice/repo/index-tts/.venv/bin/python",
+    "fish_python": "/home/ai_studio/voice/repo/fish-speech/.venv/bin/python",
+    "fish_start_script": "/home/ai_studio/voice/bin/start_fish_server.sh",
+    "fish_url": "http://127.0.0.1:8080/v1/tts",
+    "moss_python": "/home/shortdrama_studio/miniforge3/envs/moss/bin/python",
+    "comfyui_url": "http://127.0.0.1:8188",
+    "comfyui_root": "/home/shortdrama_studio/ComfyUI",
+    // true 时在调用高显存音频/音效引擎前自动停止 comfyui 服务并在结束后恢复；false 不干预服务状态。
+    "manage_comfyui_vram": false,
+    // 选用模型的 SHA-256；模型更换时同步更新，口型缓存按这些指纹失效。
+    "model_sha256": {},
+    "model_revision": "wav2lip_gan+face-landmarker-v1+GFPGAN-v1.4"
+  },
+  // 分集、字幕、备份、对白时间轴和口型清晰度设置。
+  "postprocess": {
+    // 同时生成分集与合集 SRT；true 还把同一份 ASS 字幕烧录进画面。
+    "burn_subtitles": true,
+    "subtitle_font": "Microsoft YaHei",
+    // 非 Windows 环境（如 Linux 渲染节点）的字体回退顺序。
+    "subtitle_font_fallbacks": [
+      "Noto Sans CJK SC",
+      "Source Han Sans SC",
+      "WenQuanYi Micro Hei",
+      "PingFang SC"
+    ],
+    "subtitle_font_size": 40,
+    "subtitle_margin_v": 96,
+    // 单条字幕最大字符数；无词级时间戳时超长台词将按标点自动拆分/折行。
+    "subtitle_max_characters": 22,
+    // 竖屏烧录时单行最大字符数（768px 宽、40 号字建议 ≤16 字）。
+    "subtitle_line_max_characters": 16,
+    "video_crf": 18,
+    "video_preset": "medium",
+    // 口型中间文件编码质量（数值越小越接近无损，降低二次 H.264 4:2:0 编码导致的唇缘模糊）。
+    "lipsync_intermediate_crf": 12,
+    "audio_lufs": -16,
+    "audio_true_peak_dbtp": -1.5,
+    "audio_lra": 11.0,
+    "audio_lufs_tolerance_db": 0.7,
+    "audio_max_true_peak_dbtp": -1.0,
+    "audio_sample_rate": 48000,
+    "audio_bitrate": "192k",
+    // 口型引擎选择：wav2lip（默认稳定主线）或 latentsync（需在 commands.latentsync 配置或通过环境变量提供）。
+    "lipsync_engine": "wav2lip",
+    // 保留在 backup/ 下的最近历史版本目录数量；<=0 表示不自动清理。
+    "backup_keep_versions": 10,
+    // 逐句 TTS、Wav2Lip 驱动音频和字幕共用的镜头内起点，单位秒；当剪辑入点超过此值时自动顺延至入点后对齐。
+    "dialogue_lead_seconds": 0.2,
+    "dialogue_tail_seconds": 0.3,
+    // 1 保留整帧分辨率；口型适配器不得先缩小整幅视频。
+    "lipsync_resize_factor": 1,
+    // 控制 GPU 峰值显存；不改变时间轴、分辨率或逐帧校验。
+    "lipsync_face_detection_batch_size": 1,
+    "lipsync_prediction_batch_size": 16,
+    // 人脸检测框时序平滑窗口（帧数），抑制 Wav2Lip 逐帧裁剪框抖动；1 表示不平滑。
+    "lipsync_box_smooth_window": 5,
+    // 静音闭嘴原帧与口型生成帧边界的过渡帧数，避免 0 帧硬切跳变。
+    "lipsync_silence_crossfade_frames": 2,
+    // 有逐帧嘴部位置时，仅把生成嘴部回贴原图，保留嘴周皮肤和五官细节。
+    "mouth_only_blend": true,
+    "mouth_feather_ratio": 0.08,
+    // 有嘴部测量区域时，生成结果相对原素材的最低细节比例；低于阈值阻止交付。
+    "minimum_mouth_detail_ratio": 0.55,
+    // 允许极少数瞬时运动模糊帧落在 [soft_floor, minimum] 间的最大帧比例；0.0 表示严格要求 100% 帧达标。
+    "mouth_quality_max_soft_fail_fraction": 0.0,
+    "mouth_quality_soft_floor": 0.50,
+    // 源素材入画时嘴部被截断，可用实测首个完整嘴部帧替换无效开头；不改变对白时间轴。
+    "repair_invalid_intro_enabled": false,
+    // 仅修复连续开头；中段/尾部缺嘴、无可用帧或超出以下限制都阻止发布。
+    "maximum_intro_repair_seconds": 0.5,
+    "maximum_intro_repair_fraction": 0.25,
+    // 已有恢复模型时启用（远程适配器读取 remote_media.restoration_checkpoint）；恢复模型不能保证原始细节。
+    "face_restore_enabled": false
+  },
+  // 平台合规扫描：默认 WARN（可写入 approved_risks[] 豁免），enforce=true 时在 strict 下阻断。
+  "compliance": {
+    "enforce": false,
+    "high_risk_terms": {},
+    "replacements": {}
+  },
+  // 分镜生成预算与同哈希连败止损。
+  "generation_budget": {
+    "hero_max_attempts": 6,
+    "transition_max_attempts": 3,
+    "complex_max_attempts": 10,
+    "same_hash_stop_loss": 3
+  },
+  // 跨模型独立审稿配置：优先选取与阶段 6 写作不同的 text_provider。
+  "review": {
+    "independent_provider": true,
+    "require_approval_on_review_gates": true
+  },
+  // 声音一致性 F0 声学审计门限（初版默认 WARN 软门禁）。
+  "voice_f0": {
+    "enabled": true,
+    "max_same_char_semitones": 2.0,
+    "min_distinct_char_semitones": 3.0,
+    "min_distinct_hz": 25.0
+  },
+  // 12 条 H3 兼容文戏/镜头经济与台词机械化软告警（初版默认 WARN）。
+  "lint": {
+    "enabled": true
+  }
+}
